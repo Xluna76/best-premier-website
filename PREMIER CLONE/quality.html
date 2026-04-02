@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Safety & Quality Assurance — Premier Produce Services LLC</title>
+  <meta name="description" content="Premier Produce holds Primus GFSI certification, HACCP-trained staff, and USDA-standardized QC protocols. Safety isn’t a selling point for us — it’s the baseline.">
+  <meta property="og:title" content="Quality & Compliance — Premier Produce Services">
+  <meta property="og:description" content="Full product traceability, certified facilities, and USDA-trained inspectors. Premier’s quality programs protect your business as much as ours.">
+  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif']
+          },
+          colors: { brand: { main: '#184D88', accent: '#33B566', bg: '#f8fafc', dark: '#0f172a' } }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    html, body { background-color: #0f172a; font-family: 'Inter', sans-serif; color: #334155; scroll-behavior: smooth; margin: 0; padding: 0; }
+    h1, h2, h3, h4, h5, h6, .font-black, .font-serif, .font-bold { font-family: 'Outfit', sans-serif !important; }
+    @media (pointer: fine) { 
+      .custom-cursor-active * { cursor: none !important; } 
+    }
+    .fade-in-up { opacity: 0; transform: translateY(20px); animation: fadeInUp 0.8s ease-out forwards; }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+    .nav-link { position: relative; font-weight: 600; color: #64748b; transition: color 0.3s; padding-bottom: 4px; }
+    .nav-link:hover { color: #184D88; }
+    .nav-link.active { font-weight: 800; color: #184D88; border-bottom: 4px solid #33B566; }
+    .compliance-card { transition: all 0.4s ease; border: 1px solid #1e293b; background: rgba(15, 23, 42, 0.95); }
+    .compliance-card:hover { transform: translateY(-8px); border-color: #33B566; box-shadow: 0 0 30px rgba(51, 181, 102, 0.2); }
+  </style>
+</head>
+<body class="bg-brand-bg text-slate-800">
+  <div id="static-loading-shield" style="position:fixed; top:0; left:0; width:100%; height:100%; background-color:#0f172a; z-index:999999; pointer-events:none;"></div>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    const CustomCursor = () => {
+      const [pos, setPos] = useState({ x: 0, y: 0 });
+      const [isHovering, setIsHovering] = useState(false);
+
+      useEffect(() => {
+        const move = (e) => setPos({ x: e.clientX, y: e.clientY });
+        const checkHover = (e) => {
+          const target = e.target.closest('a, button, .compliance-card, .card-glow, input, textarea');
+          setIsHovering(!!target);
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseover', checkHover);
+        document.body.classList.add('custom-cursor-active');
+        return () => { 
+          window.removeEventListener('mousemove', move); 
+          window.removeEventListener('mouseover', checkHover);
+          document.body.classList.remove('custom-cursor-active');
+        };
+      }, []);
+
+      return (
+        <div 
+          className="fixed pointer-events-none z-[10000] transition-transform duration-200 ease-out hidden md:flex"
+          style={{ 
+            left: pos.x, top: pos.y, 
+            transform: `translate(-50%, -50%) scale(${isHovering ? 1.5 : 1}) rotate(${isHovering ? 15 : 0}deg)`,
+            fontSize: '32px',
+            filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.4))'
+          }}
+        >🥕</div>
+      );
+    };
+
+    const PageManager = ({ children }) => {
+      const [overlayState, setOverlayState] = useState('entering'); 
+      const [contentOpacity, setContentOpacity] = useState(0);
+
+      useEffect(() => { 
+        setTimeout(() => {
+          setOverlayState('idle');
+          setContentOpacity(1);
+        }, 150); 
+        
+        const shield = document.getElementById('static-loading-shield');
+        if (shield) { 
+          shield.style.opacity = '0'; 
+          shield.style.transition = 'opacity 1.6s cubic-bezier(0.83, 0, 0.17, 1)'; 
+          setTimeout(() => shield.remove(), 1600); 
+        }
+      }, []);
+      
+      useEffect(() => {
+        const handleLink = (e) => {
+          const target = e.target.closest('a');
+          if (target && target.href && target.href.includes('.html') && target.target !== '_blank' && !target.href.includes('#')) {
+            const url = new URL(target.href);
+            if (url.pathname !== window.location.pathname) {
+              e.preventDefault();
+              setOverlayState('exiting');
+              setContentOpacity(0);
+              setTimeout(() => { window.location.href = target.href; }, 1500);
+            }
+          }
+        };
+        document.addEventListener('click', handleLink);
+        return () => document.removeEventListener('click', handleLink);
+      }, []);
+
+      return (
+        <React.Fragment>
+          <CustomCursor />
+          {/* Transition Curtain */}
+          <div 
+            className="fixed inset-0 bg-brand-dark z-[9999] pointer-events-none flex items-center justify-center shadow-2xl" 
+            style={{ 
+              transition: 'transform 1.6s cubic-bezier(0.83, 0, 0.17, 1)',
+              transform: overlayState === 'entering' ? 'translateY(0)' : overlayState === 'idle' ? 'translateY(-100%)' : 'translateY(0)' 
+            }}
+          >
+             <div className="flex flex-col items-center gap-4">
+               <img src="assets/logo.png" alt="Loading Transition" className="h-16 animate-pulse opacity-20" />
+               <div className="w-32 h-0.5 bg-brand-accent/20 overflow-hidden relative">
+                 <div className="absolute inset-0 bg-brand-accent animate-loading-bar"></div>
+               </div>
+             </div>
+          </div>
+          <div style={{ opacity: contentOpacity, transform: `scale(${overlayState === 'idle' ? 1 : 0.95})`, transition: 'all 1.6s cubic-bezier(0.83, 0, 0.17, 1)' }}>
+            {children}
+          </div>
+          <style>{`
+            @keyframes loading-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+            .animate-loading-bar { animation: loading-bar 1.5s infinite; }
+          `}</style>
+        </React.Fragment>
+      );
+    };
+
+    const SpotlightCard = ({ children, className, style }) => {
+      const divRef = useRef(null);
+      const [position, setPosition] = useState({ x: 0, y: 0 });
+      const [opacity, setOpacity] = useState(0);
+      const [rotation, setRotation] = useState({ x: 0, y: 0 });
+
+      const handleMouseMove = (e) => {
+        if (!divRef.current) return;
+        const rect = divRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        setPosition({ x, y });
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -10; 
+        const rotateY = ((x - centerX) / centerX) * 10;
+        setRotation({ x: rotateX, y: rotateY });
+      };
+
+      const handleMouseLeave = () => {
+        setOpacity(0);
+        setRotation({ x: 0, y: 0 });
+      };
+
+      return (
+        <div style={{ perspective: '1000px' }} className="h-full w-full">
+          <div
+            ref={divRef}
+            onMouseMove={handleMouseMove}
+            onMouseEnter={() => setOpacity(1)}
+            onMouseLeave={handleMouseLeave}
+            className={`relative overflow-hidden transition-all duration-200 ease-out ${className}`}
+            style={{
+              ...style,
+              transform: opacity ? `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)` : 'rotateX(0) rotateY(0)',
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            <div
+              className="absolute inset-0 pointer-events-none transition-opacity duration-300 z-10 mix-blend-overlay"
+              style={{ opacity, background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(255, 255, 255, 0.15), transparent 40%)` }}
+            />
+            <div
+              className="absolute inset-0 pointer-events-none transition-opacity duration-300 z-0"
+              style={{ opacity, background: `radial-gradient(400px circle at ${position.x}px ${position.y}px, rgba(51, 181, 102, 0.2), transparent 40%)` }}
+            />
+            <div className="relative z-20 h-full w-full flex flex-col" style={{ transform: opacity ? 'translateZ(30px)' : 'translateZ(0)', transition: 'transform 0.2s ease-out' }}>{children}</div>
+          </div>
+        </div>
+      );
+    };
+
+    const NavBar = () => {
+      const [isOpen, setIsOpen] = useState(false);
+      const activePath = window.location.pathname.split('/').pop() || 'index.html';
+
+      return (
+        <header className="bg-white shadow-md py-4 sticky top-0 z-50 transition-all duration-300">
+          <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
+            <a href="index.html" className="transition-transform hover:scale-105 shrink-0"><img src="assets/logo.png" alt="Premier Produce - B2B Produce Leaders" className="h-10 md:h-12" /></a>
+            
+            <nav className="hidden lg:flex gap-8 text-sm font-bold uppercase tracking-wider">
+              <a href="index.html" className={`nav-link ${activePath === 'index.html' ? 'active' : ''}`}>Company</a>
+              <a href="services.html" className={`nav-link ${activePath === 'services.html' ? 'active' : ''}`}>Services</a>
+              <a href="products.html" className={`nav-link ${activePath === 'products.html' ? 'active' : ''}`}>Products</a>
+              <a href="quality.html" className={`nav-link ${activePath === 'quality.html' ? 'active' : ''}`}>Quality</a>
+              <a href="team.html" className={`nav-link ${activePath === 'team.html' ? 'active' : ''}`}>Team</a>
+            </nav>
+
+            <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden p-2 text-brand-main focus:outline-none">
+              <div className="w-6 h-0.5 bg-brand-main mb-1.5 transition-all" style={{ transform: isOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none' }}></div>
+              <div className="w-6 h-0.5 bg-brand-main mb-1.5 transition-all" style={{ opacity: isOpen ? 0 : 1 }}></div>
+              <div className="w-6 h-0.5 bg-brand-main transition-all" style={{ transform: isOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }}></div>
+            </button>
+          </div>
+
+          <div className={`lg:hidden overflow-hidden transition-all duration-500 ease-in-out bg-slate-50 border-b border-slate-200 ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className="flex flex-col py-6 px-6 gap-6 font-bold uppercase tracking-widest text-sm">
+              <a href="index.html" className={`transition-all ${activePath === 'index.html' ? 'text-brand-accent border-l-4 border-brand-accent pl-4' : 'text-slate-600 hover:text-brand-main'}`}>Company</a>
+              <a href="services.html" className={`transition-all ${activePath === 'services.html' ? 'text-brand-accent border-l-4 border-brand-accent pl-4' : 'text-slate-600 hover:text-brand-main'}`}>Services</a>
+              <a href="products.html" className={`transition-all ${activePath === 'products.html' ? 'text-brand-accent border-l-4 border-brand-accent pl-4' : 'text-slate-600 hover:text-brand-main'}`}>Products</a>
+              <a href="quality.html" className={`transition-all ${activePath === 'quality.html' ? 'text-brand-accent border-l-4 border-brand-accent pl-4' : 'text-slate-600 hover:text-brand-main'}`}>Quality</a>
+              <a href="team.html" className={`transition-all ${activePath === 'team.html' ? 'text-brand-accent border-l-4 border-brand-accent pl-4' : 'text-slate-600 hover:text-brand-main'}`}>Team</a>
+            </div>
+          </div>
+        </header>
+      );
+    };
+
+    const QualityApp = () => {
+      const [isVisible, setIsVisible] = useState(false);
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) setIsVisible(true);
+        }, { threshold: 0.1 });
+        if (ref.current) observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);
+
+      return (
+        <section ref={ref} className="bg-slate-900 min-h-[80vh] py-24 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80')] bg-cover bg-center mix-blend-overlay"></div>
+          <div className="container mx-auto px-4 sm:px-6 relative z-10">
+            <div className={`text-center mb-16 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+              <h1 className={`text-4xl md:text-6xl font-black text-white mb-6 uppercase transition-all duration-1000 delay-200 ${isVisible ? 'tracking-tighter opacity-100' : 'tracking-[0.4em] opacity-0'}`}>Safety Is The Standard</h1>
+              <div className={`w-24 h-1 bg-brand-accent mx-auto mb-8 transition-all duration-1000 delay-500 ${isVisible ? 'w-24' : 'w-0'}`}></div>
+              <p className="text-xl text-slate-300 max-w-3xl mx-auto">At Premier Produce, compliance isn’t a sales pitch — it’s the baseline we hold ourselves to every single day. Our auditing frameworks don’t just meet industry requirements. They’re designed to protect the businesses that depend on us.</p>
+            </div>
+          
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <SpotlightCard className="compliance-card rounded-xl p-8 fade-in-up" style={{ animationDelay: '0.2s' }}>
+              <div className="w-16 h-16 bg-brand-main rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg border border-brand-accent">🏅</div>
+              <h3 className="text-2xl font-bold text-white mb-4">Primus GFSI Certified Facilities</h3>
+              <p className="text-slate-400 leading-relaxed">Both Premier facilities carry Primus GFSI certification — one of the most rigorous global food safety benchmarks in produce. This means every square foot of our operations has been independently assessed and verified against the highest hygiene and handling standards in the industry.</p>
+            </SpotlightCard>
+            
+            <SpotlightCard className="compliance-card rounded-xl p-8 fade-in-up" style={{ animationDelay: '0.3s' }}>
+              <div className="w-16 h-16 bg-brand-main rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg border border-brand-accent">📋</div>
+              <h3 className="text-2xl font-bold text-white mb-4">HACCP Qualified Staff</h3>
+              <p className="text-slate-400 leading-relaxed">Hazard Analysis Critical Control Point isn’t a poster on the wall at Premier — it’s a trained discipline applied across every operational team. Our staff systematically identifies and neutralizes biological, chemical, and physical food safety hazards before product ever leaves our facilities.</p>
+            </SpotlightCard>
+
+            <SpotlightCard className="compliance-card rounded-xl p-8 fade-in-up" style={{ animationDelay: '0.4s' }}>
+              <div className="w-16 h-16 bg-brand-main rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg border border-brand-accent">🔍</div>
+              <h3 className="text-2xl font-bold text-white mb-4">Full Product Traceability</h3>
+              <p className="text-slate-400 leading-relaxed">Every load we handle carries a complete digital chain of custody — from farm of origin through transport to final delivery destination. In the event of a food safety question, Premier customers have full visibility into their product’s history. That’s accountability you can show your own auditors.</p>
+            </SpotlightCard>
+
+            <SpotlightCard className="compliance-card rounded-xl p-8 fade-in-up" style={{ animationDelay: '0.5s' }}>
+              <div className="w-16 h-16 bg-brand-main rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg border border-brand-accent">🔬</div>
+              <h3 className="text-2xl font-bold text-white mb-4">USDA Trained QC Staff</h3>
+              <p className="text-slate-400 leading-relaxed">Every incoming load is inspected and graded by QC staff trained to USDA standards. We evaluate color, size, condition, and temperature compliance before anything moves forward. Our QC process isn’t just protection for our business — it’s protection for yours.</p>
+            </SpotlightCard>
+          </div>
+        </div>
+        </section>
+      );
+    };
+
+    const Footer = () => (
+      <footer className="bg-slate-900 py-12 text-slate-400">
+        <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
+          <div>
+            <img src="assets/logo.png" alt="Premier Produce - B2B Produce Leaders" className="h-10 bg-white p-2 rounded mb-4 mx-auto md:mx-0" />
+            <p>&copy; {new Date().getFullYear()} Premier Produce Services LLC. All Rights Reserved.</p>
+          </div>
+          <div className="flex flex-col md:flex-row gap-8">
+            <div>
+              <p className="font-bold text-white mb-1">Fort Worth Headquarters</p>
+              <p className="text-sm">8125 Western Hills Blvd, Fort Worth, TX</p>
+              <p className="text-sm">Phone: 817-367-3120</p>
+              <p className="text-sm">Wholesale / Repacking Distribution</p>
+            </div>
+            <div>
+              <p className="font-bold text-white mb-1">McAllen / Pharr Facility</p>
+              <p className="text-sm">10800 S Sugar Rd, Pharr, TX 78577</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+
+    const App = () => (
+      <PageManager>
+        <div className="min-h-screen flex flex-col bg-brand-bg">
+          <NavBar />
+          <main className="flex-grow">
+            <QualityApp />
+          </main>
+          <Footer />
+        </div>
+      </PageManager>
+    );
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
